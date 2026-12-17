@@ -139,6 +139,17 @@ struct TranscriptService {
         return lang.rawValue
     }
 
+    /// Sprache der Original-Audiospur (YouTube: format_note enthält "original").
+    static func originalAudioLanguage(_ json: [String: Any]) -> String? {
+        let formats = json["formats"] as? [[String: Any]] ?? []
+        let original = formats.first { f in
+            guard let lang = f["language"] as? String, !lang.isEmpty,
+                  let note = f["format_note"] as? String else { return false }
+            return (f["acodec"] as? String) != "none" && note.localizedCaseInsensitiveContains("original")
+        }
+        return original?["language"] as? String
+    }
+
     /// Wählt die Untertitelspur. Regel: Ist das Video auf Deutsch oder Englisch, gilt die
     /// Originalsprache. Sonst wird eine englische Spur bevorzugt (bei YouTube eine automatische
     /// Übersetzung), danach eine deutsche. Erst wenn beides fehlt, gilt die Originalsprache.
@@ -149,9 +160,11 @@ struct TranscriptService {
             .filter { $0 != "live_chat" }
             .sorted()
         let auto = ((json["automatic_captions"] as? [String: Any])?.keys.map { $0 } ?? []).sorted()
-        // YouTube liefert das Feld "language" nicht immer. Dann schätzt NaturalLanguage die
-        // Sprache aus Titel und Beschreibung.
-        let videoLang = ((json["language"] as? String) ?? guessLanguage(json))
+        // Bei Videos mit Synchronfassungen übernimmt yt-dlp "language" vom gewählten Format,
+        // das oft eine Synchronspur ist. Zuverlässig ist die Audiospur mit "original" in
+        // format_note. Fehlt sie, gilt "language", sonst schätzt NaturalLanguage die Sprache
+        // aus Titel und Beschreibung.
+        let videoLang = (originalAudioLanguage(json) ?? (json["language"] as? String) ?? guessLanguage(json))
             .map { String($0.lowercased().prefix(2)) }
 
         func base(_ code: String) -> String {
