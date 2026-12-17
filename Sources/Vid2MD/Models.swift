@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 struct VideoChapter {
     var title: String
@@ -68,10 +69,22 @@ enum SummaryLanguage: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Löst «Automatisch» vor dem API-Aufruf in eine feste Sprache auf: Deutsch, wenn das
+    /// Transkript deutsch ist, sonst Englisch. Eine feste Angabe ist zuverlässiger als eine
+    /// bedingte Regel im deutschsprachigen Systemprompt.
+    func resolved(for transcript: String) -> SummaryLanguage {
+        guard self == .original else { return self }
+        let recognizer = NLLanguageRecognizer()
+        recognizer.languageConstraints = [.german, .english, .french, .italian, .spanish, .portuguese,
+                                          .dutch, .arabic, .simplifiedChinese, .japanese, .russian, .turkish]
+        recognizer.processString(String(transcript.prefix(6000)))
+        return recognizer.dominantLanguage == .german ? .german : .english
+    }
+
     var promptInstruction: String {
         switch self {
         case .german: return "Schreibe auf Deutsch in Schweizer Rechtschreibung (immer «ss» statt «ß»)."
-        case .english: return "Write in English."
+        case .english: return "Schreibe alle Felder auf Englisch (write every field in English), auch wenn diese Anweisungen deutsch sind."
         case .original: return "Ist das Transkript überwiegend auf Deutsch, schreibe auf Deutsch in Schweizer Rechtschreibung (immer «ss» statt «ß»). Ist es auf Englisch, schreibe auf Englisch. Ist es in einer anderen Sprache, schreibe auf Englisch."
         }
     }

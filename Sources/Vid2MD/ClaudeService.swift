@@ -44,7 +44,7 @@ struct ClaudeService {
         var body: [String: Any] = [
             "model": model.rawValue,
             "max_tokens": 16000,
-            "system": systemPrompt,
+            "system": systemPrompt(language.resolved(for: transcript)),
             "messages": [["role": "user", "content": userContent(transcript: transcript, info: info, videoURL: videoURL, focus: focus)]],
             "thinking": ["type": "adaptive"],
             "output_config": [
@@ -103,11 +103,11 @@ struct ClaudeService {
 
     // MARK: - Prompt
 
-    private var systemPrompt: String {
+    private func systemPrompt(_ lang: SummaryLanguage) -> String {
         """
         Du erstellst kompakte, übersichtliche Zusammenfassungen von Videos auf Basis ihres Transkripts.
 
-        Sprache: \(language.promptInstruction)
+        Sprache: \(lang.promptInstruction)
 
         Felder:
         - title: Titel des Videos. Übernimm den Originaltitel, wenn er bekannt ist.
