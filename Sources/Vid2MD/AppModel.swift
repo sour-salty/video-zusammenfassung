@@ -107,10 +107,27 @@ final class AppModel: ObservableObject {
         status = "Transkript kopiert."
     }
 
+    var summaryMarkdown: String {
+        guard let summary else { return "" }
+        return MarkdownExport.markdown(for: summary, videoURL: linkBase)
+    }
+
     func copySummaryMarkdown() {
         guard let summary else { return }
-        copyToPasteboard(MarkdownExport.markdown(for: summary, videoURL: linkBase))
-        status = "Zusammenfassung als Markdown kopiert."
+        let markdown = MarkdownExport.markdown(for: summary, videoURL: linkBase)
+        let html = MarkdownExport.html(for: summary, videoURL: linkBase)
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(markdown, forType: .string)
+        if let htmlData = html.data(using: .utf8) {
+            pb.setData(htmlData, forType: .html)
+            if let attributed = NSAttributedString(html: htmlData, documentAttributes: nil),
+               let rtf = attributed.rtf(from: NSRange(location: 0, length: attributed.length),
+                                        documentAttributes: [.documentType: NSAttributedString.DocumentType.rtf]) {
+                pb.setData(rtf, forType: .rtf)
+            }
+        }
+        status = "Zusammenfassung kopiert (Markdown und formatierter Text)."
     }
 
     func saveSummaryMarkdown() {

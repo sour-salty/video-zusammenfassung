@@ -27,6 +27,7 @@ struct ContentView: View {
 
 struct InputPane: View {
     @EnvironmentObject private var model: AppModel
+    @AppStorage(SettingsKey.language) private var language = SummaryLanguage.original.rawValue
 
     private var transcriptIsEmpty: Bool {
         model.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -120,6 +121,13 @@ struct InputPane: View {
                         .lineLimit(2)
                 }
                 Spacer()
+                Picker("Sprache", selection: $language) {
+                    ForEach(SummaryLanguage.allCases) { lang in
+                        Text(lang.label).tag(lang.rawValue)
+                    }
+                }
+                .fixedSize()
+                .help("Sprache der Zusammenfassung. Automatisch: Deutsch oder Englisch wie im Video, bei anderen Sprachen Englisch.")
                 Button(model.mode == .link && transcriptIsEmpty ? "Holen und zusammenfassen" : "Zusammenfassen") {
                     Task { await model.summarize() }
                 }
@@ -136,15 +144,23 @@ struct InputPane: View {
 
 struct SummaryPane: View {
     @EnvironmentObject private var model: AppModel
+    @State private var showMarkdown = false
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 Text("Zusammenfassung").font(.headline)
+                Picker("Ansicht", selection: $showMarkdown) {
+                    Text("Formatiert").tag(false)
+                    Text("Markdown").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
                 Spacer()
-                Button("Als Markdown kopieren") { model.copySummaryMarkdown() }
+                Button("Kopieren") { model.copySummaryMarkdown() }
                     .disabled(model.summary == nil)
-                Button("Speichern …") { model.saveSummaryMarkdown() }
+                Button("Als .md speichern …") { model.saveSummaryMarkdown() }
                     .disabled(model.summary == nil)
             }
             .padding()
@@ -153,9 +169,17 @@ struct SummaryPane: View {
 
             if let summary = model.summary {
                 ScrollView {
-                    SummaryView(summary: summary, linkBase: model.linkBase)
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if showMarkdown {
+                        Text(model.summaryMarkdown)
+                            .font(.system(.body, design: .monospaced))
+                            .textSelection(.enabled)
+                            .padding()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        SummaryView(summary: summary, linkBase: model.linkBase)
+                            .padding()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             } else {
                 VStack(spacing: 8) {

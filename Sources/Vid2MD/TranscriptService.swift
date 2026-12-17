@@ -56,7 +56,7 @@ struct TranscriptService {
         guard let tool = locateYtDlp() else { throw TranscriptError.ytDlpNotFound }
 
         let fm = FileManager.default
-        let dir = fm.temporaryDirectory.appendingPathComponent("VideoSummary-\(UUID().uuidString)")
+        let dir = fm.temporaryDirectory.appendingPathComponent("Vid2MD-\(UUID().uuidString)")
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: dir) }
 
@@ -139,28 +139,43 @@ struct TranscriptService {
         return lang.rawValue
     }
 
-    /// Wählt die beste Untertitelspur: manuelle vor automatischen, Originalsprache vor Übersetzung.
+    /// Wählt die Untertitelspur. Regel: Ist das Video auf Deutsch oder Englisch, gilt die
+    /// Originalsprache. Sonst wird eine englische Spur bevorzugt (bei YouTube eine automatische
+    /// Übersetzung), danach eine deutsche. Erst wenn beides fehlt, gilt die Originalsprache.
+    /// Manuelle Untertitel gehen automatischen vor. Spuren von synchronisierten Tonspuren
+    /// (z. B. "ar-orig" bei einer arabischen Synchronfassung) gelten nicht als Original.
     static func chooseSubtitle(_ json: [String: Any]) -> (language: String, automatic: Bool)? {
         let manual = ((json["subtitles"] as? [String: Any])?.keys.map { $0 } ?? [])
             .filter { $0 != "live_chat" }
             .sorted()
         let auto = ((json["automatic_captions"] as? [String: Any])?.keys.map { $0 } ?? []).sorted()
         // YouTube liefert das Feld "language" nicht immer. Dann schätzt NaturalLanguage die
-        // Sprache aus Titel und Beschreibung, damit keine Übersetzung als Original gilt.
-        let videoLang = ((json["language"] as? String) ?? guessLanguage(json))?.lowercased()
+        // Sprache aus Titel und Beschreibung.
+        let videoLang = ((json["language"] as? String) ?? guessLanguage(json))
+            .map { String($0.lowercased().prefix(2)) }
 
-        if let lang = videoLang {
-            if manual.contains(lang) { return (lang, false) }
-            if let m = manual.first(where: { $0.lowercased().hasPrefix(lang) }) { return (m, false) }
+        func base(_ code: String) -> String {
+            String(code.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first ?? "")
+        }
+        func manualTrack(_ lang: String) -> String? {
+            manual.first { $0.lowercased() == lang } ?? manual.first { base($0) == lang }
+        }
+        func pick(_ lang: String) -> (language: String, automatic: Bool)? {
+            if let m = manualTrack(lang) { return (m, false) }
             if auto.contains("\(lang)-orig") { return ("\(lang)-orig", true) }
+            if auto.contains(lang) { return (lang, true) }
+            return nil
         }
-        if let orig = auto.first(where: { $0.hasSuffix("-orig") }) { return (orig, true) }
-        if let lang = videoLang, auto.contains(lang) { return (lang, true) }
-        for prefix in ["de", "en"] {
-            if let m = manual.first(where: { $0.lowercased().hasPrefix(prefix) }) { return (m, false) }
+
+        var order: [String] = []
+        if let lang = videoLang, ["de", "en"].contains(lang) { order.append(lang) }
+        order += ["en", "de"]
+        for lang in order {
+            if let choice = pick(lang) { return choice }
         }
+        if let lang = videoLang, let choice = pick(lang) { return choice }
         if let m = manual.first { return (m, false) }
-        for lang in ["en", "de"] where auto.contains(lang) { return (lang, true) }
+        if let orig = auto.first(where: { $0.hasSuffix("-orig") }) { return (orig, true) }
         if let a = auto.first { return (a, true) }
         return nil
     }

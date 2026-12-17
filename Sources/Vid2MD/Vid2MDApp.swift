@@ -2,11 +2,11 @@ import SwiftUI
 import AppKit
 
 @main
-struct VideoSummaryApp: App {
+struct Vid2MDApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        WindowGroup("Video-Zusammenfassung") {
+        WindowGroup("Vid2MD") {
             ContentView()
         }
         .defaultSize(width: 1200, height: 780)

@@ -54,9 +54,9 @@ enum SettingsKey {
 }
 
 enum SummaryLanguage: String, CaseIterable, Identifiable {
+    case original = "original"
     case german = "de"
     case english = "en"
-    case original = "original"
 
     var id: String { rawValue }
 
@@ -64,7 +64,7 @@ enum SummaryLanguage: String, CaseIterable, Identifiable {
         switch self {
         case .german: return "Deutsch"
         case .english: return "Englisch"
-        case .original: return "Originalsprache (Deutsch oder Englisch, sonst Englisch)"
+        case .original: return "Automatisch (wie Original, sonst Englisch)"
         }
     }
 

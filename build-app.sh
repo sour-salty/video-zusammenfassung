@@ -1,13 +1,14 @@
 #!/bin/bash
-# Erstellt die App "Video-Zusammenfassung.app" im Ordner build/.
+# Erstellt die App "Vid2MD.app" im Ordner build/.
 # Voraussetzung: Xcode oder die Command Line Tools (xcode-select --install).
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP_NAME="Video-Zusammenfassung"
-EXECUTABLE="VideoSummary"
-BUNDLE_ID="local.VideoSummary"
-VERSION="0.1.0"
+APP_NAME="Vid2MD"
+EXECUTABLE="Vid2MD"
+BUNDLE_ID="local.Vid2MD"
+VERSION="0.2.0"
+ICON_SOURCE="Resources/Vid2MD.png"   # quadratisch, idealerweise 1024 x 1024 Pixel
 
 # Neuere macOS-SDKs deklarieren @State als Makro (SwiftUIMacros). Das Plugin
 # dazu liefert nur Xcode, nicht die Command Line Tools. Fehlt es, wählt das
@@ -32,6 +33,23 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_PATH/$EXECUTABLE" "$APP/Contents/MacOS/$EXECUTABLE"
 
+# App-Icon: aus dem PNG ein .icns mit allen nötigen Grössen erzeugen.
+ICON_PLIST=""
+if [[ -f "$ICON_SOURCE" ]]; then
+    ICONSET="$(mktemp -d)/AppIcon.iconset"
+    mkdir -p "$ICONSET"
+    for SIZE in 16 32 128 256 512; do
+        sips -s format png -z $SIZE $SIZE "$ICON_SOURCE" --out "$ICONSET/icon_${SIZE}x${SIZE}.png" >/dev/null
+        DOUBLE=$((SIZE * 2))
+        sips -s format png -z $DOUBLE $DOUBLE "$ICON_SOURCE" --out "$ICONSET/icon_${SIZE}x${SIZE}@2x.png" >/dev/null
+    done
+    iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+    ICON_PLIST="<key>CFBundleIconFile</key><string>AppIcon</string>"
+    echo "App-Icon erstellt aus $ICON_SOURCE"
+else
+    echo "Hinweis: $ICON_SOURCE fehlt, die App erhält das Standard-Icon."
+fi
+
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -48,12 +66,16 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
     <key>NSHighResolutionCapable</key><true/>
+    ${ICON_PLIST}
 </dict>
 </plist>
 PLIST
 
 # Ad-hoc-Signatur, damit macOS die App lokal startet.
 codesign --force --deep --sign - "$APP"
+
+# Finder und Dock zeigen ein neues Icon manchmal erst nach diesem Anstoss.
+touch "$APP"
 
 echo "Fertig: $APP"
 echo "Installieren: cp -R \"$APP\" /Applications/"

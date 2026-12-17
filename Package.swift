@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "VideoSummary",
+    name: "Vid2MD",
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
-            name: "VideoSummary",
-            path: "Sources/VideoSummary"
+            name: "Vid2MD",
+            path: "Sources/Vid2MD"
         )
     ]
 )

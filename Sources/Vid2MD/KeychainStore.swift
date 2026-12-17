@@ -3,6 +3,7 @@ import Security
 
 /// Speichert den Anthropic-API-Schlüssel im macOS-Schlüsselbund.
 enum KeychainStore {
+    // Name aus der ersten Version beibehalten, damit ein gespeicherter Schlüssel erhalten bleibt.
     private static let service = "local.VideoSummary"
     private static let account = "anthropic-api-key"
 

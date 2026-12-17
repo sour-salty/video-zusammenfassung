@@ -1,4 +1,4 @@
-# Video-Zusammenfassung (Version 0.1)
+# Vid2MD (Version 0.2)
 
 Native macOS-App (SwiftUI). Sie holt das Transkript eines Videos über einen Link oder übernimmt ein eingefügtes Transkript. Danach erstellt sie mit der Claude API eine kompakte Zusammenfassung mit Zeitstempel-Links und genannten Quellen.
 
@@ -10,7 +10,8 @@ Native macOS-App (SwiftUI). Sie holt das Transkript eines Videos über einen Lin
 - Zusammenfassung mit Kurzfassung, Abschnitten, Quellen und Erkenntnissen
 - Zeitstempel öffnen das Video an der passenden Stelle (YouTube, Vimeo, Dailymotion)
 - Quellen-Links nur, wenn die URL im Transkript oder in der Videobeschreibung steht; sonst ein Link zur Websuche
-- Export als Markdown (Zwischenablage oder Datei)
+- Sprache der Zusammenfassung im Hauptfenster wählbar: Automatisch (Deutsch oder Englisch wie im Video, sonst Englisch), Deutsch oder Englisch
+- Export als Markdown: «Kopieren» legt Markdown und formatierten Text (HTML, RTF) in die Zwischenablage, «Als .md speichern» schreibt eine Datei. Die Ansicht «Markdown» zeigt den exportierten Text
 - API-Schlüssel im macOS-Schlüsselbund
 
 ## Voraussetzungen
@@ -22,15 +23,19 @@ Native macOS-App (SwiftUI). Sie holt das Transkript eines Videos über einen Lin
    - Ohne Homebrew: `yt-dlp_macos` aus den [yt-dlp-Releases](https://github.com/yt-dlp/yt-dlp/releases) als `~/.local/bin/yt-dlp` und `deno-aarch64-apple-darwin.zip` aus den [deno-Releases](https://github.com/denoland/deno/releases) nach `~/.local/bin` entpacken. Updates: `~/.local/bin/yt-dlp -U`
 4. Ein API-Schlüssel der Claude Console (https://platform.claude.com/settings/keys). Die API wird nach Verbrauch abgerechnet und ist getrennt von einem Claude-Abo.
 
+## App-Icon
+
+Das Icon liegt als `Resources/Vid2MD.png` (quadratisch, idealerweise 1024 x 1024 Pixel). `build-app.sh` erzeugt daraus `AppIcon.icns`.
+
 ## Erstellen und starten
 
 ```bash
 cd video-zusammenfassung
 ./build-app.sh
-open "build/Video-Zusammenfassung.app"
+open build/Vid2MD.app
 ```
 
-Optional installieren: `cp -R "build/Video-Zusammenfassung.app" /Applications/`
+Optional installieren: `cp -R build/Vid2MD.app /Applications/`
 
 Beim ersten Start: Einstellungen öffnen (Cmd+Komma) und den API-Schlüssel speichern.
 
@@ -38,7 +43,7 @@ Beim ersten Start: Einstellungen öffnen (Cmd+Komma) und den API-Schlüssel spei
 
 | Datei | Aufgabe |
 |---|---|
-| `VideoSummaryApp.swift` | App-Einstieg, Fenster und Einstellungen |
+| `Vid2MDApp.swift` | App-Einstieg, Fenster und Einstellungen |
 | `ContentView.swift` | Oberfläche: Eingabe links, Zusammenfassung rechts |
 | `AppModel.swift` | Ablauf: Transkript holen, zusammenfassen, kopieren, speichern |
 | `TranscriptService.swift` | Aufruf von yt-dlp, Wahl der Untertitelspur |
