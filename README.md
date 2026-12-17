@@ -10,6 +10,7 @@ Native macOS-App (SwiftUI). Sie holt das Transkript eines Videos über einen Lin
 - Zusammenfassung mit Kurzfassung, Abschnitten, Quellen und Erkenntnissen
 - Zeitstempel öffnen das Video an der passenden Stelle (YouTube, Vimeo, Dailymotion)
 - Quellen-Links nur, wenn die URL im Transkript oder in der Videobeschreibung steht; sonst ein Link zur Websuche
+- Optionales Feld «Fokus oder Auftrag»: gibt der Zusammenfassung ein Thema, eine Zielgruppe oder eine Fragestellung vor
 - Sprache der Zusammenfassung im Hauptfenster wählbar: Automatisch (Deutsch oder Englisch wie im Video, sonst Englisch), Deutsch oder Englisch
 - Export als Markdown: «Kopieren» legt Markdown und formatierten Text (HTML, RTF) in die Zwischenablage, «Als .md speichern» schreibt eine Datei. Die Ansicht «Markdown» zeigt den exportierten Text
 - API-Schlüssel im macOS-Schlüsselbund

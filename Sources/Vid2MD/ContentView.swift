@@ -110,6 +110,21 @@ struct InputPane: View {
                     }
                 }
 
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Fokus oder Auftrag (optional)").font(.headline)
+                    Spacer()
+                    if !model.focusPrompt.isEmpty {
+                        Button("Leeren") { model.focusPrompt = "" }
+                    }
+                }
+                TextField("z. B. «Nur die genannten KI-Werkzeuge mit Installationsschritten» oder «Für eine Geschäftsleitung, Fokus auf Kosten und Risiken»",
+                          text: $model.focusPrompt, axis: .vertical)
+                    .textFieldStyle(.roundedBorder)
+                    .lineLimit(2...5)
+                    .help("Wird vor der Zusammenfassung an Claude übergeben. Leer lassen für eine allgemeine Zusammenfassung.")
+            }
+
             HStack {
                 if model.isBusy {
                     ProgressView().controlSize(.small)

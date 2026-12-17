@@ -13,6 +13,8 @@ final class AppModel: ObservableObject {
     @Published var mode: Mode = .link
     @Published var videoURL = ""
     @Published var transcript = ""
+    /// Optionaler Fokus oder Auftrag für die Zusammenfassung.
+    @Published var focusPrompt = ""
     @Published var videoInfo: VideoInfo?
     @Published var summary: Summary?
     @Published var isFetching = false
@@ -87,7 +89,8 @@ final class AppModel: ObservableObject {
         do {
             let service = ClaudeService(apiKey: key, model: model, effort: effort, language: language)
             let info = mode == .link ? videoInfo : nil
-            summary = try await service.summarize(transcript: text, info: info, videoURL: linkBase)
+            summary = try await service.summarize(transcript: text, info: info, videoURL: linkBase,
+                                                    focus: focusPrompt.trimmingCharacters(in: .whitespacesAndNewlines))
             status = "Zusammenfassung erstellt."
         } catch {
             status = nil
